@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Emergency Management System | CPU Scheduler</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#172334;--muted:#68778b;--line:#e2e8f0;--navy:#142b40;--blue:#2563eb;--red:#c83d4d;--amber:#b7791f;--green:#18845b;--purple:#7553b5;--shadow:0 8px 28px #19324b0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#10283d,#1d4861);color:#fff;padding:28px max(22px,calc((100vw - 1200px)/2))}
+header .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a9c8d8;font-weight:700}h1{font-size:clamp(25px,4vw,36px);line-height:1.12;margin:8px 0}header p{margin:8px 0 0;color:#d2e0e9;max-width:760px}
+main{max-width:1200px;margin:24px auto;padding:0 20px 60px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:10px;cursor:pointer;color:#425268;font-weight:650}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 18px;box-shadow:var(--shadow)}h2{font-size:19px;margin:0 0 4px}h3{font-size:15px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{background:#f7f9fc;border:1px solid var(--line);border-radius:13px;padding:14px}.stat b{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.formgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:end}label{font-size:12px;color:#526176;font-weight:700;display:block;margin-bottom:5px}input,select{width:100%;border:1px solid #cfd8e3;border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button:hover{filter:brightness(.95)}button.secondary{background:#eaf0f6;color:#25364a}button.danger{background:#fff0f1;color:#a52c3c;border:1px solid #f2cbd0}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line)}th{color:#607086;background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}.tag{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:750}.critical{background:#ffe8eb;color:#ae2639}.important{background:#fff2d9;color:#98600d}.routine{background:#e5f5ed;color:#176a4b}
+.algoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.algoCard{border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.algoCard h3{margin:0 0 4px}.metricline{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0}.metricline b{color:var(--ink)}.gantt{display:flex;overflow-x:auto;padding:10px 0 20px;gap:2px;min-height:74px}.block{position:relative;min-width:42px;flex:1 0 42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:12px}.block small{position:absolute;bottom:-19px;color:#526176;font-size:10px;font-weight:500}.block .end{position:absolute;right:-4px;bottom:-19px;color:#526176;font-size:10px;font-weight:500}.p1{background:#3976b8}.p2{background:#8059b5}.p3{background:#c43d4d}.p4{background:#d46a43}.p5{background:#b1842d}.p6{background:#278b82}.p7{background:#65758a}.p8{background:#4b8c5b}.idle{background:#aab4c0}
+.note{background:#f4f8fc;border-left:3px solid #5c8bb4;padding:11px 13px;border-radius:7px;color:#536579;font-size:13px;margin-top:12px}.warning{background:#fff8e9;border-left-color:#d29b35}.good{background:#eef9f3;border-left-color:#299568}.hidden{display:none!important}.queue{border-radius:12px;padding:13px;margin:10px 0;color:#fff}.queue strong{display:block}.queue small{opacity:.9}.q1{background:#9f3041}.q2{background:#9b6a18}.q3{background:#267457}.bar{height:10px;background:#e9eef4;border-radius:9px;overflow:hidden}.bar span{height:100%;display:block;background:#299568}.footer{text-align:center;color:#8491a1;font-size:12px;padding:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:repeat(2,1fr)}.algoGrid{grid-template-columns:1fr}}@media(max-width:480px){main{padding:0 12px 40px}.panel{padding:15px}.formgrid{grid-template-columns:1fr 1fr}}
+</style></head>
+<body>
+<header><div class="eyebrow">Operating Systems · Group 6 · Interactive Prototype</div><h1>Hospital Emergency Management System</h1><p>CPU scheduling that serves emergencies first, without forgetting routine work. Explore four standard algorithms and the proposed three-level hospital scheduling policy.</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="algorithms">Algorithm comparison</button><button class="tab" data-tab="multilevel">Multilevel queue</button><button class="tab" data-tab="starvation">Starvation &amp; aging</button><button class="tab" data-tab="deadlock">Deadlock management</button><button class="tab" data-tab="guide">How it works</button>
+</div>
+<section id="dashboard">
+<div class="stats"><div class="stat"><b id="count">8</b><span>Hospital processes</span></div><div class="stat"><b id="work">38</b><span>Total CPU burst units</span></div><div class="stat"><b>4</b><span>Standard algorithms</span></div><div class="stat"><b>3</b><span>Proposed queue levels</span></div></div>
+<div class="panel"><h2>Hospital process dataset</h2><p class="sub">The initial values below are copied from the Group 6 case-study PowerPoint. You can add, edit or remove processes.</p>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>Hospital activity</th><th>Queue class</th><th>Arrival</th><th>Burst</th><th>Priority</th><th></th></tr></thead><tbody id="processRows"></tbody></table></div>
+<div class="actions"><button class="secondary" id="reset">Restore PowerPoint dataset</button><button class="secondary" id="sample">Load extra-emergency scenario</button></div></div>
+<div class="panel"><h2>Add a hospital process</h2><p class="sub">Priority 1 is highest. Queue class controls the proposed Multilevel Queue policy.</p>
+<form id="addForm" class="formgrid">
+<div><label for="pid">Process ID</label><input id="pid" required placeholder="P9"></div><div><label for="pname">Activity name</label><input id="pname" required placeholder="Emergency scan"></div><div><label for="arrival">Arrival time</label><input id="arrival" type="number" min="0" value="0" required></div><div><label for="burst">Burst time</label><input id="burst" type="number" min="1" value="3" required></div><div><label for="priority">Priority (1–8)</label><input id="priority" type="number" min="1" max="8" value="1" required></div>
+<div><label for="class">Queue class</label><select id="class"><option value="critical">Critical (Q1)</option><option value="important">Important (Q2)</option><option value="routine">Routine (Q3)</option></select></div><div style="align-self:end"><button type="submit">Add process</button></div></form><div id="formMessage" class="sub" aria-live="polite"></div></div>
+<div class="panel"><h2>Run scheduling simulations</h2><p class="sub">All algorithms use the same current dataset. Context-switch time is ignored, as in the presentation.</p><div class="actions"><button id="runAll">Run all algorithms</button><button class="secondary" id="runMulti">Run proposed multilevel queue</button></div><div id="runStatus" class="sub" style="margin-top:10px" aria-live="polite">Run a simulation to display Gantt charts and calculations.</div></div>
+<div id="results" class="hidden"><div class="panel"><h2>Scheduling results</h2><p class="sub">CT = completion time · TAT = CT − AT · WT = TAT − BT · RT = first CPU start − AT.</p><div id="algoResults" class="algoGrid"></div></div></div>
+</section>
+<section id="algorithms" class="hidden"><div class="panel"><h2>Algorithm comparison</h2><p class="sub">Compare average waiting, turnaround and response times. Run all algorithms from the Dashboard first.</p><div id="comparison"><div class="note">No results yet. Open Dashboard and select “Run all algorithms”.</div></div></div></section>
+<section id="multilevel" class="hidden"><div class="panel"><h2>Proposed Multilevel Queue Scheduling</h2><p class="sub">The policy combines urgency-based queue classification, preemption, fairness and aging.</p>
+<div class="queue q1"><strong>QUEUE 1 · CRITICAL · Preemptive priority</strong><small>Hard real-time tasks: Emergency treatment and ICU monitoring. A Q1 arrival interrupts lower queues.</small></div>
+<div class="queue q2"><strong>QUEUE 2 · IMPORTANT · Priority, then SJF for ties</strong><small>Soft real-time tasks: Pharmacy and laboratory work.</small></div>
+<div class="queue q3"><strong>QUEUE 3 · ROUTINE · Round Robin, quantum 4</strong><small>Non-real-time tasks: registration, reports, records and billing.</small></div>
+<div class="note warning"><b>Implementation note:</b> The PowerPoint proposes a 10–20% reserved CPU share for Q3 but does not define its exact dispatch rule. This prototype implements a 20% routine-service opportunity among lower queues: after four non-Q1 CPU units, one Q3 unit is selected when Q3 work is waiting. Q1 always preempts. Aging promotes a waiting task one queue level after 10 units; the promotion rule is an explicit simulation assumption.</div>
+<div id="multiResult" class="note">Run the proposed multilevel queue simulation from the Dashboard to see its Gantt chart and process calculations.</div></div></section>
+<section id="starvation" class="hidden"><div class="panel"><h2>Starvation and aging demonstration</h2><p class="sub">The case study describes how continuous emergency arrivals can indefinitely delay routine work.</p><div class="grid"><div><h3>Starvation scenario</h3><p>One extra six-unit emergency process arrives at time 10. In the presentation's illustration, billing P8 is delayed from time 38 to time 44. With a continuing stream of higher-priority arrivals, a routine process may wait indefinitely.</p><button id="starveBtn">Simulate added emergency</button><div id="starveOutput" class="note">Select the button to compare the original and extra-emergency scenarios.</div></div><div><h3>Aging rule</h3><p>Every 10 time units spent waiting, a process improves by one priority step (a smaller priority number). In the proposed policy, a routine process can move toward a higher queue level.</p><div class="note good"><b>Example from the PowerPoint</b><br>P8: priority 8 → 6<br>P7: priority 7 → 5<br>P6: priority 6 → 4<br><br>Two aging steps are illustrated after 20 waiting units.</div><button class="secondary" id="agingBtn">Show aging example</button><div id="agingOutput" class="note hidden"></div></div></div></div></section>
+<section id="deadlock" class="hidden"><div class="panel"><h2>Deadlock detection &amp; recovery</h2><p class="sub">A separate Operating Systems demonstration: hospital processes may hold one resource while waiting for another. A circular wait can stop all involved processes.</p>
+<div class="grid"><div><h3>Hospital resource allocation scenario</h3><p>Three processes each hold one resource and request the next resource in a cycle.</p>
+<div class="tablewrap"><table><thead><tr><th>Process</th><th>Currently holds</th><th>Waiting for</th><th>Status</th></tr></thead><tbody id="deadlockRows"></tbody></table></div>
+<div class="actions"><button id="deadlockDetect">Detect deadlock</button><button class="secondary" id="deadlockReset">Reset scenario</button></div><div id="deadlockStatus" class="note" aria-live="polite">Run detection to check the resource wait cycle.</div></div>
+<div><h3>Wait-for graph</h3><div id="waitGraph" class="note">The graph will appear after detection.</div><h3 style="margin-top:18px">Recovery – remove deadlock</h3><label for="victimSelect">Select a process to terminate (victim)</label><select id="victimSelect"><option value="D1">D1 – Emergency imaging</option><option value="D2">D2 – Laboratory analysis</option><option value="D3">D3 – Blood testing</option></select><div class="actions"><button id="deadlockRecover">Terminate victim &amp; release resources</button></div><div id="recoveryStatus" class="note">Recovery is available after a deadlock is detected.</div></div></div>
+<div class="note warning"><b>Recovery assumption:</b> The simulator removes the selected victim process, releases its held resource, and grants that resource to the next waiting process. This is a simplified educational recovery model, not a real hospital resource-control system.</div>
+<h3 style="margin-top:18px">Deadlock concepts</h3><div class="algoGrid"><div class="algoCard"><b>Mutual exclusion</b><p class="sub">A resource can be held by only one process at a time.</p></div><div class="algoCard"><b>Hold and wait</b><p class="sub">A process holds a resource while requesting another.</p></div><div class="algoCard"><b>No preemption</b><p class="sub">Resources cannot be forcibly taken in the initial scenario.</p></div><div class="algoCard"><b>Circular wait</b><p class="sub">D1 waits for D2, D2 waits for D3, and D3 waits for D1.</p></div></div>
+</div></section>
+<section id="guide" class="hidden"><div class="panel"><h2>Project guide &amp; assumptions</h2><h3>Scheduling definitions</h3><ul><li><b>FCFS:</b> non-preemptive; processes execute in arrival order.</li><li><b>SJF:</b> non-preemptive; shortest available burst runs next.</li><li><b>Priority:</b> preemptive; smaller priority number wins. Ties use arrival order.</li><li><b>Round Robin:</b> preemptive time slicing with quantum = 4.</li><li><b>Multilevel Queue:</b> Q1 preemptive priority; Q2 priority with SJF tie-break; Q3 Round Robin with quantum 4.</li></ul><h3>Metrics</h3><ul><li>Completion time (CT): time when a process finishes.</li><li>Turnaround time (TAT) = CT − Arrival Time.</li><li>Waiting time (WT) = TAT − Burst Time.</li><li>Response time (RT) = first CPU start − Arrival Time.</li></ul><h3>Deadlock management</h3><ul><li>Detection: build a wait-for graph and check for a circular wait.</li><li>Recovery: terminate a selected victim process and release its resource to break the cycle.</li></ul><h3>Important limitations</h3><ul><li>This is an educational CPU-scheduling simulator, not a clinical hospital system and must not be used for patient care.</li><li>Input values are assumed process data; no real hospital records are used.</li><li>One CPU is modelled; context-switch overhead is ignored.</li><li>The reserved Q3 share and multilevel aging promotion are clarified implementation assumptions because the presentation leaves their exact mechanics open.</li><li>Real-time deadlines are not modelled because no deadline values are supplied in the dataset.</li></ul></div></section>
+<div class="footer">Hospital Emergency Management System · Group 6 · Educational prototype</div>
+</main>
+<script>
+const original=[
+{id:"P1",name:"OP Patient Registration",at:0,bt:5,priority:5,cls:"routine"},
+{id:"P2",name:"Laboratory Testing",at:1,bt:7,priority:4,cls:"important"},
+{id:"P3",name:"Emergency Patient Treatment",at:2,bt:6,priority:1,cls:"critical"},
+{id:"P4",name:"ICU Patient Monitoring",at:3,bt:4,priority:2,cls:"critical"},
+{id:"P5",name:"Pharmacy Medicine Request",at:4,bt:3,priority:3,cls:"important"},
+{id:"P6",name:"Medical Report Generation",at:5,bt:5,priority:6,cls:"routine"},
+{id:"P7",name:"Patient Record Update",at:6,bt:2,priority:7,cls:"routine"},
+{id:"P8",name:"Billing & Discharge",at:7,bt:6,priority:8,cls:"routine"}];
+let processes=structuredClone(original),results={};
+const $=id=>document.getElementById(id), clone=()=>processes.map(p=>({...p}));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderRows(){$("processRows").innerHTML=processes.map((p,i)=>`<tr><td><b>${esc(p.id)}</b></td><td>${esc(p.name)}</td><td><span class="tag ${p.cls}">${p.cls.toUpperCase()}</span></td><td>${p.at}</td><td>${p.bt}</td><td>${p.priority}</td><td><button class="danger" data-remove="${i}">Remove</button></td></tr>`).join("");$("count").textContent=processes.length;$("work").textContent=processes.reduce((s,p)=>s+p.bt,0)}
+function avg(a,k){return a.length?a.reduce((s,p)=>s+p[k],0)/a.length:0}
+function metrics(ps,segments){let rows=ps.map(p=>{let seg=segments.filter(s=>s.id===p.id),first=seg.length?Math.min(...seg.map(s=>s.start)):null,ct=seg.length?Math.max(...seg.map(s=>s.end)):null;let tat=ct-p.at;return {...p,ct,tat,wt:tat-p.bt,rt:first-p.at}});return {rows,avgWT:avg(rows,"wt"),avgTAT:avg(rows,"tat"),avgRT:avg(rows,"rt"),segments}}
+function fcfs(ps){let t=0,segs=[];[...ps].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id)).forEach(p=>{if(t<p.at){segs.push({id:"IDLE",start:t,end:p.at});t=p.at}segs.push({id:p.id,start:t,end:t+p.bt});t+=p.bt});return metrics(ps,segs)}
+function sjf(ps){let t=0,done=new Set(),segs=[];while(done.size<ps.length){let ready=ps.filter(p=>!done.has(p.id)&&p.at<=t).sort((a,b)=>a.bt-b.bt||a.at-b.at||a.id.localeCompare(b.id));if(!ready.length){let n=Math.min(...ps.filter(p=>!done.has(p.id)).map(p=>p.at));segs.push({id:"IDLE",start:t,end:n});t=n;continue}let p=ready[0];segs.push({id:p.id,start:t,end:t+p.bt});t+=p.bt;done.add(p.id)}return metrics(ps,segs)}
+function priorityPreemptive(ps){let t=0,rem=Object.fromEntries(ps.map(p=>[p.id,p.bt])),done=new Set(),segs=[],guard=0;while(done.size<ps.length&&guard++<100000){let ready=ps.filter(p=>!done.has(p.id)&&p.at<=t).sort((a,b)=>a.priority-b.priority||a.at-b.at||a.id.localeCompare(b.id));if(!ready.length){let n=Math.min(...ps.filter(p=>!done.has(p.id)).map(p=>p.at));segs.push({id:"IDLE",start:t,end:n});t=n;continue}let p=ready[0],start=t;t++;rem[p.id]--;if(rem[p.id]===0)done.add(p.id);pushSeg(segs,p.id,start,t)}return metrics(ps,segs)}
+function roundRobin(ps,quantum=4){let t=0,rem=Object.fromEntries(ps.map(p=>[p.id,p.bt])),done=new Set(),queue=[],arr=[...ps].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id)),idx=0,segs=[],guard=0;while(done.size<ps.length&&guard++<100000){while(idx<arr.length&&arr[idx].at<=t)queue.push(arr[idx++]);if(!queue.length){if(idx<arr.length){let n=arr[idx].at;segs.push({id:"IDLE",start:t,end:n});t=n;continue}break}let p=queue.shift(),run=Math.min(quantum,rem[p.id]),start=t;t+=run;rem[p.id]-=run;pushSeg(segs,p.id,start,t);while(idx<arr.length&&arr[idx].at<=t)queue.push(arr[idx++]);if(rem[p.id]>0)queue.push(p);else done.add(p.id)}return metrics(ps,segs)}
+function pushSeg(a,id,start,end){let last=a[a.length-1];if(last&&last.id===id&&last.end===start)last.end=end;else a.push({id,start,end})}
+function multilevel(ps){let t=0,rem=Object.fromEntries(ps.map(p=>[p.id,p.bt])),done=new Set(),first={},segs=[],waitSince={},promoted={},lowerRun=0,routineRun=0,guard=0;
+ps.forEach(p=>waitSince[p.id]=p.at);
+function level(p){let base=p.cls==="critical"?1:p.cls==="important"?2:3;return Math.max(1,base-(promoted[p.id]||0))}
+while(done.size<ps.length&&guard++<200000){
+ for(const p of ps){if(!done.has(p.id)&&p.at<=t){let waited=t-p.at-(rem[p.id]===p.bt?0:0);let steps=Math.floor(Math.max(0,t-p.at-(p.bt-rem[p.id]))/10);promoted[p.id]=Math.max(promoted[p.id]||0,steps)}}
+ let ready=ps.filter(p=>!done.has(p.id)&&p.at<=t);
+ if(!ready.length){let n=Math.min(...ps.filter(p=>!done.has(p.id)).map(p=>p.at));segs.push({id:"IDLE",start:t,end:n});t=n;continue}
+ let q1=ready.filter(p=>level(p)===1).sort((a,b)=>a.priority-b.priority||a.at-b.at);
+ let q2=ready.filter(p=>level(p)===2).sort((a,b)=>a.priority-b.priority||a.bt-b.bt||a.at-b.at);
+ let q3=ready.filter(p=>level(p)===3).sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+ let p,run;
+ if(q1.length){p=q1[0];run=1;lowerRun=0}
+ else if(q3.length&&lowerRun>=4){p=q3[0];run=1;lowerRun=0;routineRun++}
+ else if(q2.length){p=q2[0];run=1;lowerRun++}
+ else {p=q3[0];run=Math.min(4,rem[p.id]);lowerRun+=run}
+ if(first[p.id]===undefined)first[p.id]=t;
+ let start=t;run=Math.min(run,rem[p.id]);t+=run;rem[p.id]-=run;pushSeg(segs,p.id,start,t);if(rem[p.id]===0)done.add(p.id);
+}
+let result=metrics(ps,segs);result.promoted=promoted;return result}
+function fmt(n){return Number(n).toFixed(2)}
+function gantt(segs){if(!segs.length)return'<p>No execution segments.</p>';let total=segs[segs.length-1].end||1;return `<div class="gantt">${segs.map(s=>`<div class="block ${s.id==="IDLE"?"idle":s.id.toLowerCase()}" style="flex-grow:${Math.max(1,s.end-s.start)}" title="${esc(s.id)}: ${s.start}–${s.end}">${esc(s.id)}<small>${s.start}</small><span class="end">${s.end}</span></div>`).join("")}</div>`}
+function resultCard(name,r){return `<div class="algoCard"><h3>${name}</h3><div class="metricline"><span>Avg WT <b>${fmt(r.avgWT)}</b></span><span>Avg TAT <b>${fmt(r.avgTAT)}</b></span><span>Avg RT <b>${fmt(r.avgRT)}</b></span></div>${gantt(r.segments)}<div class="tablewrap"><table><thead><tr><th>PID</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr></thead><tbody>${r.rows.map(p=>`<tr><td>${esc(p.id)}</td><td>${p.ct}</td><td>${p.tat}</td><td>${p.wt}</td><td>${p.rt}</td></tr>`).join("")}</tbody></table></div></div>`}
+function runAll(){if(!processes.length)return;let ps=clone();results={FCFS:fcfs(ps),SJF:sjf(ps),Priority:priorityPreemptive(ps), "Round Robin":roundRobin(ps), "Multilevel Queue":multilevel(ps)};$("algoResults").innerHTML=Object.entries(results).map(([n,r])=>resultCard(n,r)).join("");$("comparison").innerHTML=`<div class="tablewrap"><table><thead><tr><th>Algorithm</th><th>Average WT</th><th>Average TAT</th><th>Average RT</th><th>P3 WT / RT</th></tr></thead><tbody>${Object.entries(results).map(([n,r])=>{let p=r.rows.find(x=>x.id==="P3");return `<tr><td><b>${n}</b></td><td>${fmt(r.avgWT)}</td><td>${fmt(r.avgTAT)}</td><td>${fmt(r.avgRT)}</td><td>${p?`${p.wt} / ${p.rt}`:"—"}</td></tr>`}).join("")}</tbody></table></div><div class="note">Values are recalculated from the current process table. Preemptive Priority is used here; the PowerPoint's hand-calculated comparison may use different scheduling assumptions.</div>`;$("multiResult").innerHTML=`<h3>Multilevel Queue Gantt chart</h3>${gantt(results["Multilevel Queue"].segments)}<div class="metricline">Average WT <b>${fmt(results["Multilevel Queue"].avgWT)}</b> · Average TAT <b>${fmt(results["Multilevel Queue"].avgTAT)}</b> · Average RT <b>${fmt(results["Multilevel Queue"].avgRT)}</b></div><div class="tablewrap"><table><thead><tr><th>PID</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th><th>Promotion steps</th></tr></thead><tbody>${results["Multilevel Queue"].rows.map(p=>`<tr><td>${p.id}</td><td>${p.ct}</td><td>${p.tat}</td><td>${p.wt}</td><td>${p.rt}</td><td>${results["Multilevel Queue"].promoted[p.id]||0}</td></tr>`).join("")}</tbody></table></div>`;$("results").classList.remove("hidden");$("runStatus").textContent="Simulation complete. Results use the current dataset."}
+function runMulti(){let r=multilevel(clone());results["Multilevel Queue"]=r;$("multiResult").innerHTML=`<h3>Multilevel Queue Gantt chart</h3>${gantt(r.segments)}<div class="metricline">Average WT <b>${fmt(r.avgWT)}</b> · Average TAT <b>${fmt(r.avgTAT)}</b> · Average RT <b>${fmt(r.avgRT)}</b></div><div class="tablewrap"><table><thead><tr><th>PID</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th><th>Aging promotions</th></tr></thead><tbody>${r.rows.map(p=>`<tr><td>${p.id}</td><td>${p.ct}</td><td>${p.tat}</td><td>${p.wt}</td><td>${p.rt}</td><td>${r.promoted[p.id]||0}</td></tr>`).join("")}</tbody></table></div>`}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));["dashboard","algorithms","multilevel","starvation","deadlock","guide"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab))}));
+$("processRows").addEventListener("click",e=>{let i=e.target.dataset.remove;if(i!==undefined){processes.splice(+i,1);renderRows()}});
+$("addForm").addEventListener("submit",e=>{e.preventDefault();let id=$("pid").value.trim().toUpperCase();if(processes.some(p=>p.id===id)){$("formMessage").textContent="That process ID already exists.";return}let at=+$("arrival").value,bt=+$("burst").value,priority=+$("priority").value;if(!id||!Number.isInteger(at)||at<0||!Number.isInteger(bt)||bt<1||!Number.isInteger(priority)||priority<1||priority>8){$("formMessage").textContent="Enter a unique ID, arrival ≥ 0, burst ≥ 1 and priority 1–8.";return}processes.push({id,name:$("pname").value.trim(),at,bt,priority,cls:$("class").value});renderRows();$("formMessage").textContent=`${id} added. Run the simulation to update results.`;e.target.reset();$("arrival").value=0;$("burst").value=3;$("priority").value=1});
+$("reset").onclick=()=>{processes=structuredClone(original);renderRows();$("results").classList.add("hidden");$("runStatus").textContent="PowerPoint dataset restored."};
+$("sample").onclick=()=>{processes=structuredClone(original);processes.push({id:"P9",name:"Additional Emergency Treatment",at:10,bt:6,priority:1,cls:"critical"});renderRows();$("runStatus").textContent="Extra-emergency scenario loaded. Run simulations to compare."};
+$("runAll").onclick=runAll;$("runMulti").onclick=()=>{runMulti();$("runStatus").textContent="Proposed Multilevel Queue simulation complete."};
+$("starveBtn").onclick=()=>{let base=fcfs(original),extra=fcfs([...original,{id:"P9",name:"Extra emergency",at:10,bt:6,priority:1,cls:"critical"}]);let p0=base.rows.find(p=>p.id==="P8"),p1=extra.rows.find(p=>p.id==="P8");$("starveOutput").innerHTML=`FCFS illustration with the same arrival-order rule:<br>Original P8 completion: <b>${p0.ct}</b><br>With extra emergency P8 completion: <b>${p1.ct}</b><br>Delay: <b>${p1.ct-p0.ct} time units</b>.<br><small>This is an illustrative FCFS result; continuous high-priority arrivals can cause unbounded delay in strict priority scheduling.</small>`};
+$("agingBtn").onclick=()=>{$("agingOutput").classList.remove("hidden");$("agingOutput").innerHTML="<b>After 20 units waiting (two 10-unit aging steps):</b><br>P8: priority 8 → 6<br>P7: priority 7 → 5<br>P6: priority 6 → 4<br><small>Lower numeric priority means higher urgency. This illustrates the PowerPoint's stated example.</small>"};
+
+// Deadlock demonstration: each process owns one resource and requests the next.
+let deadlockState;
+function resetDeadlock(){
+ deadlockState={D1:{name:"Emergency imaging",holds:"CT scanner",waits:"Lab analyzer",active:true},
+ D2:{name:"Laboratory analysis",holds:"Lab analyzer",waits:"Blood analyzer",active:true},
+ D3:{name:"Blood testing",holds:"Blood analyzer",waits:"CT scanner",active:true},detected:false,recovered:false};
+ renderDeadlock();
+}
+function renderDeadlock(){
+ const d=deadlockState;
+ $("deadlockRows").innerHTML=["D1","D2","D3"].map(id=>{let x=d[id];return `<tr><td><b>${id}</b></td><td>${x.holds||"—"}</td><td>${x.waits||"—"}</td><td>${x.active?'<span class="tag critical">Waiting</span>':'<span class="tag routine">Released</span>'}</td></tr>`}).join("");
+ $("deadlockDetect").disabled=d.recovered;
+ $("deadlockRecover").disabled=!d.detected||d.recovered;
+ $("victimSelect").disabled=!d.detected||d.recovered;
+ if(d.recovered)$("waitGraph").innerHTML=`<b>Cycle broken</b><p class="sub">The selected process was removed. Its resource has been released and the remaining processes can proceed in this simplified model.</p>`;
+}
+function detectDeadlock(){
+ const d=deadlockState,active=["D1","D2","D3"].filter(id=>d[id].active);
+ if(active.length===3&&!d.recovered){
+  d.detected=true;
+  $("deadlockStatus").innerHTML='<b>Deadlock detected.</b> A circular wait exists: D1 → D2 → D3 → D1.';
+  $("waitGraph").innerHTML='<div style="display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap"><span class="tag critical">D1</span> → <span class="tag critical">D2</span> → <span class="tag critical">D3</span> → <span class="tag critical">D1</span></div><p class="sub">Each arrow means “is waiting for a resource held by”. The cycle indicates deadlock.</p>';
+ }else{
+  $("deadlockStatus").innerHTML='<b>No deadlock detected.</b> There is no complete circular wait among the active processes.';
+  $("waitGraph").innerHTML='<b>No cycle</b><p class="sub">The wait-for graph has no circular path.</p>';
+ }
+ renderDeadlock();
+}
+function recoverDeadlock(){
+ const d=deadlockState,v=$("victimSelect").value;
+ if(!d.detected||d.recovered)return;
+ const released=d[v].holds;
+ d[v].active=false;d[v].holds="";d[v].waits="";
+ d.recovered=true;
+ $("deadlockStatus").innerHTML=`<b>Deadlock recovery completed.</b> ${v} (${d[v].name}) was terminated.`;
+ $("recoveryStatus").innerHTML=`${v} was terminated and released <b>${released}</b>. The circular wait is broken; remaining processes can continue in the simplified model.`;
+ renderDeadlock();
+}
+$("deadlockDetect").onclick=detectDeadlock;
+$("deadlockRecover").onclick=recoverDeadlock;
+$("deadlockReset").onclick=()=>{resetDeadlock();$("deadlockStatus").textContent="Scenario reset. Run detection to check the resource wait cycle.";$("recoveryStatus").textContent="Recovery is available after a deadlock is detected.";$("waitGraph").textContent="The graph will appear after detection."};
+resetDeadlock();
+
+renderRows();
+</script></body></html>
